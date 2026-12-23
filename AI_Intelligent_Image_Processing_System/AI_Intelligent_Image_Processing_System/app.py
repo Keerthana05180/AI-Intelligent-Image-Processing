@@ -1,3 +1,4 @@
+
 import streamlit as st
 import cv2
 import numpy as np
@@ -5,9 +6,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from PIL import Image
 from io import BytesIO
-import zipfile
-import tempfile
-import os
 
 # ============================================================
 # PAGE CONFIGURATION
@@ -21,80 +19,127 @@ st.set_page_config(
 )
 
 # ============================================================
-# PREMIUM DARK NAVY + PURPLE THEME
+# PREMIUM DARK THEME WITH VISIBLE TEXT
 # ============================================================
 
 st.markdown("""
 <style>
 
-/* Main background */
+/* MAIN BACKGROUND */
+
 .stApp {
-    background: linear-gradient(135deg, #080d1c 0%, #11152b 50%, #1a1033 100%);
+    background: linear-gradient(
+        135deg,
+        #080d1c 0%,
+        #11152b 50%,
+        #1a1033 100%
+    );
+    color: #ffffff;
+}
+
+/* GENERAL TEXT COLOR */
+
+html, body, [class*="css"] {
     color: #f1f5f9;
 }
 
-/* Main content */
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+/* MAIN TITLES */
+
+h1 {
+    color: #ffffff !important;
+    text-shadow: 0 0 15px #8b5cf6;
 }
 
-/* Header */
+h2, h3, h4, h5 {
+    color: #c4b5fd !important;
+}
+
+/* PARAGRAPHS */
+
+p, span, label, li {
+    color: #e2e8f0 !important;
+}
+
+/* DASHBOARD HEADER */
+
 .main-title {
-    font-size: 42px;
+    font-size: 40px;
     font-weight: 800;
     text-align: center;
-    color: #ffffff;
-    margin-bottom: 5px;
-    text-shadow: 0 0 15px #8b5cf6;
+    color: #ffffff !important;
+    text-shadow: 0 0 20px #8b5cf6;
 }
 
 .subtitle {
     text-align: center;
     font-size: 16px;
-    color: #a5b4fc;
+    color: #67e8f9 !important;
     margin-bottom: 30px;
 }
 
-/* Sidebar */
+/* SIDEBAR */
+
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #10162b, #1b1235);
+    background: linear-gradient(
+        180deg,
+        #10162b,
+        #1b1235
+    );
     border-right: 1px solid #4c1d95;
 }
 
-/* Sidebar text */
 section[data-testid="stSidebar"] * {
-    color: #e2e8f0 !important;
+    color: #f1f5f9 !important;
 }
 
-/* Metric cards */
+/* METRIC CARDS */
+
 div[data-testid="stMetric"] {
-    background: linear-gradient(145deg, #171d38, #21163e);
+    background: linear-gradient(
+        145deg,
+        #171d38,
+        #21163e
+    );
     border: 1px solid #7c3aed;
     border-radius: 15px;
     padding: 20px;
-    box-shadow: 0 0 15px rgba(139, 92, 246, 0.20);
-    transition: 0.3s ease;
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
 }
 
-div[data-testid="stMetric"]:hover {
-    border-color: #c084fc;
-    box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
-    transform: translateY(-3px);
-}
+/* METRIC LABELS */
 
 div[data-testid="stMetricLabel"] {
-    color: #a5b4fc !important;
-    font-size: 14px;
+    color: #67e8f9 !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
 }
+
+div[data-testid="stMetricLabel"] p {
+    color: #67e8f9 !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
+}
+
+/* METRIC VALUES */
 
 div[data-testid="stMetricValue"] {
     color: #ffffff !important;
-    font-size: 30px;
-    font-weight: bold;
+    font-size: 30px !important;
+    font-weight: bold !important;
 }
 
-/* Tabs */
+div[data-testid="stMetricValue"] > div {
+    color: #ffffff !important;
+}
+
+/* METRIC DELTA */
+
+div[data-testid="stMetricDelta"] {
+    color: #22d3ee !important;
+}
+
+/* TABS */
+
 .stTabs [data-baseweb="tab-list"] {
     gap: 10px;
     background-color: #11162b;
@@ -102,111 +147,206 @@ div[data-testid="stMetricValue"] {
     border-radius: 12px;
 }
 
+/* TAB TEXT */
+
 .stTabs [data-baseweb="tab"] {
     background-color: #1c2340;
-    color: #c4b5fd;
+    color: #ffffff !important;
     border-radius: 10px;
-    padding: 10px 20px;
+    padding: 12px 20px;
     border: 1px solid #4338ca;
 }
 
+/* TAB LABEL */
+
+.stTabs [data-baseweb="tab"] p {
+    color: #ffffff !important;
+    font-weight: bold !important;
+}
+
+/* SELECTED TAB */
+
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5) !important;
-    color: white !important;
+    background: linear-gradient(
+        90deg,
+        #7c3aed,
+        #4f46e5
+    ) !important;
+    color: #ffffff !important;
     border: 1px solid #c084fc !important;
 }
 
-/* Buttons */
+/* SELECTED TAB TEXT */
+
+.stTabs [aria-selected="true"] p {
+    color: #ffffff !important;
+}
+
+/* BUTTONS */
+
 .stButton > button {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
-    color: white;
+    background: linear-gradient(
+        90deg,
+        #7c3aed,
+        #4f46e5
+    );
+    color: #ffffff !important;
     border-radius: 10px;
     border: 1px solid #a78bfa;
-    padding: 10px 20px;
     font-weight: bold;
-    transition: 0.3s ease;
+}
+
+.stButton > button p {
+    color: #ffffff !important;
 }
 
 .stButton > button:hover {
-    background: linear-gradient(90deg, #9333ea, #6366f1);
+    background: linear-gradient(
+        90deg,
+        #9333ea,
+        #6366f1
+    );
     box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-    border-color: #c4b5fd;
 }
 
-/* Download buttons */
+/* DOWNLOAD BUTTONS */
+
 .stDownloadButton > button {
-    background: linear-gradient(90deg, #0891b2, #4f46e5);
-    color: white;
+    background: linear-gradient(
+        90deg,
+        #0891b2,
+        #4f46e5
+    );
+    color: #ffffff !important;
     border-radius: 10px;
     border: 1px solid #67e8f9;
 }
 
-/* Headers */
-h1, h2, h3 {
-    color: #c4b5fd !important;
+.stDownloadButton > button p {
+    color: #ffffff !important;
 }
 
-/* Dataframes */
+/* DATAFRAMES */
+
 div[data-testid="stDataFrame"] {
     border: 1px solid #6d28d9;
     border-radius: 12px;
-    overflow: hidden;
 }
 
-/* Expander */
-.streamlit-expanderHeader {
-    background-color: #1c2340;
-    color: #c4b5fd;
-    border-radius: 10px;
+/* DATAFRAME TEXT */
+
+div[data-testid="stDataFrame"] * {
+    color: #ffffff !important;
 }
 
-/* Horizontal lines */
-hr {
-    border-color: #4c1d95;
+/* INPUT LABELS */
+
+.stSlider label,
+.stCheckbox label,
+.stFileUploader label {
+    color: #67e8f9 !important;
+    font-weight: bold !important;
 }
 
-/* Info and success boxes */
+/* IMAGE CAPTIONS */
+
+.stImage p {
+    color: #67e8f9 !important;
+}
+
+/* INFO BOX */
+
 div[data-testid="stAlert"] {
     background-color: #171d38;
     border: 1px solid #7c3aed;
     border-radius: 12px;
 }
 
-/* Image borders */
+div[data-testid="stAlert"] p {
+    color: #ffffff !important;
+}
+
+/* IMAGE BORDER */
+
 div[data-testid="stImage"] img {
     border-radius: 12px;
     border: 1px solid #4c1d95;
     box-shadow: 0 0 12px rgba(139, 92, 246, 0.15);
 }
 
+/* EXPANDER */
+
+.streamlit-expanderHeader {
+    background-color: #1c2340;
+    color: #ffffff !important;
+}
+
+/* HORIZONTAL LINE */
+
+hr {
+    border-color: #4c1d95;
+}
+
+/* SELECTBOX AND INPUT */
+
+input, textarea {
+    background-color: #171d38 !important;
+    color: #ffffff !important;
+}
+
+/* FILE UPLOADER */
+
+section[data-testid="stFileUploaderDropzone"] {
+    background-color: #171d38;
+    border: 1px dashed #8b5cf6;
+}
+
+section[data-testid="stFileUploaderDropzone"] * {
+    color: #ffffff !important;
+}
+
+/* MATPLOTLIB TEXT */
+
+.stPlotlyChart, .stPyplot {
+    color: #ffffff;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 # ============================================================
-# DASHBOARD HEADER
+# HEADER
 # ============================================================
 
 st.markdown("""
 <div class="main-title">
     🌌 AI-Based Intelligent Image Processing System
 </div>
+
 <div class="subtitle">
-    Advanced Image Enhancement • Quality Analysis • Frequency Domain • Segmentation • AI Feature Analytics
+    Advanced Image Enhancement • Quality Analysis • Frequency Domain
+    • Segmentation • AI Feature Analytics
 </div>
 """, unsafe_allow_html=True)
 
 st.markdown("---")
 
 # ============================================================
-# IMAGE CONVERSION FUNCTIONS
+# IMAGE CONVERSION
 # ============================================================
 
 def pil_to_bgr(image):
-    return cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2BGR)
+    return cv2.cvtColor(
+        np.array(image.convert("RGB")),
+        cv2.COLOR_RGB2BGR
+    )
 
 
 def bgr_to_rgb(image):
-    return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    return cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2RGB
+    )
 
 
 # ============================================================
@@ -223,7 +363,6 @@ def enhance_image(
 
     enhanced = image.copy()
 
-    # Denoising
     if use_denoise:
         enhanced = cv2.fastNlMeansDenoisingColored(
             enhanced,
@@ -234,8 +373,8 @@ def enhance_image(
             21
         )
 
-    # Gamma correction
     if gamma != 1.0:
+
         inv_gamma = 1.0 / gamma
 
         table = np.array([
@@ -243,12 +382,17 @@ def enhance_image(
             for i in range(256)
         ]).astype("uint8")
 
-        enhanced = cv2.LUT(enhanced, table)
+        enhanced = cv2.LUT(
+            enhanced,
+            table
+        )
 
-    # CLAHE enhancement
     if use_clahe:
 
-        lab = cv2.cvtColor(enhanced, cv2.COLOR_BGR2LAB)
+        lab = cv2.cvtColor(
+            enhanced,
+            cv2.COLOR_BGR2LAB
+        )
 
         l, a, b = cv2.split(lab)
 
@@ -266,7 +410,6 @@ def enhance_image(
             cv2.COLOR_LAB2BGR
         )
 
-    # Sharpening
     if use_sharpen:
 
         kernel = np.array([
@@ -285,7 +428,7 @@ def enhance_image(
 
 
 # ============================================================
-# IMAGE QUALITY METRICS
+# IMAGE METRICS
 # ============================================================
 
 def metrics(image):
@@ -317,7 +460,7 @@ def metrics(image):
 
 
 # ============================================================
-# FREQUENCY ANALYSIS
+# FFT ANALYSIS
 # ============================================================
 
 def fft_spectrum(image):
@@ -339,7 +482,7 @@ def fft_spectrum(image):
 
 
 # ============================================================
-# IMAGE SEGMENTATION
+# SEGMENTATION
 # ============================================================
 
 def segment(image):
@@ -349,7 +492,6 @@ def segment(image):
         cv2.COLOR_BGR2GRAY
     )
 
-    # Threshold segmentation
     _, threshold = cv2.threshold(
         gray,
         127,
@@ -357,7 +499,6 @@ def segment(image):
         cv2.THRESH_BINARY
     )
 
-    # Morphological processing
     kernel = np.ones(
         (5, 5),
         np.uint8
@@ -369,7 +510,6 @@ def segment(image):
         kernel
     )
 
-    # Edge detection
     edges = cv2.Canny(
         gray,
         100,
@@ -474,7 +614,7 @@ def image_download(image):
 
 
 # ============================================================
-# MATPLOTLIB PREMIUM THEME
+# PLOT STYLE
 # ============================================================
 
 def style_plot(fig, ax):
@@ -484,18 +624,18 @@ def style_plot(fig, ax):
     ax.set_facecolor("#171d38")
 
     ax.tick_params(
-        colors="#c4b5fd",
+        colors="#ffffff",
         labelsize=10
     )
 
-    ax.xaxis.label.set_color("#c4b5fd")
+    ax.xaxis.label.set_color("#67e8f9")
 
-    ax.yaxis.label.set_color("#c4b5fd")
+    ax.yaxis.label.set_color("#67e8f9")
 
-    ax.title.set_color("#e9d5ff")
+    ax.title.set_color("#ffffff")
 
     for spine in ax.spines.values():
-        spine.set_color("#6d28d9")
+        spine.set_color("#8b5cf6")
 
     ax.grid(
         True,
@@ -506,7 +646,7 @@ def style_plot(fig, ax):
 
 
 # ============================================================
-# SIDEBAR CONTROLS
+# SIDEBAR
 # ============================================================
 
 st.sidebar.markdown("""
@@ -526,25 +666,25 @@ st.sidebar.markdown("### 🎨 Enhancement Settings")
 
 gamma = st.sidebar.slider(
     "Gamma Correction",
-    min_value=0.5,
-    max_value=2.5,
-    value=1.0,
-    step=0.1
+    0.5,
+    2.5,
+    1.0,
+    0.1
 )
 
 use_denoise = st.sidebar.checkbox(
     "Noise Reduction",
-    value=True
+    True
 )
 
 use_clahe = st.sidebar.checkbox(
     "Contrast Enhancement",
-    value=True
+    True
 )
 
 use_sharpen = st.sidebar.checkbox(
     "Image Sharpening",
-    value=True
+    True
 )
 
 st.sidebar.markdown("---")
@@ -558,7 +698,7 @@ st.sidebar.markdown("""
     text-align:center;
 ">
     <h4 style="color:#c4b5fd;">🧠 AI Image Intelligence</h4>
-    <p style="color:#a5b4fc;font-size:13px;">
+    <p style="color:#67e8f9;font-size:13px;">
         Enhance, analyze and extract meaningful information from images.
     </p>
 </div>
@@ -579,28 +719,31 @@ if uploaded_file is None:
         text-align:center;
         box-shadow:0 0 25px rgba(139,92,246,0.15);
     ">
-        <h1 style="color:#c4b5fd;">🖼️ Welcome to AI Image Processing</h1>
-        <p style="color:#a5b4fc;font-size:18px;">
+        <h1 style="color:#c4b5fd;">
+            🖼️ Welcome to AI Image Processing
+        </h1>
+
+        <p style="color:#67e8f9;font-size:18px;">
             Upload an image from the sidebar to start intelligent image analysis.
         </p>
-        <br>
-        <h3 style="color:#e9d5ff;">Available Features</h3>
-        <p style="color:#cbd5e1;">
-            ✨ Image Enhancement &nbsp; | &nbsp;
-            📊 Image Quality Analysis
+
+        <h3 style="color:#e9d5ff;">
+            Available Features
+        </h3>
+
+        <p style="color:#ffffff;">
+            ✨ Image Enhancement | 📊 Image Quality Analysis
         </p>
-        <p style="color:#cbd5e1;">
-            🌌 Frequency Analysis &nbsp; | &nbsp;
-            🔬 Segmentation & Edge Detection
+
+        <p style="color:#ffffff;">
+            🌌 Frequency Analysis | 🔬 Segmentation & Edge Detection
         </p>
-        <p style="color:#cbd5e1;">
-            🧠 Feature Analytics &nbsp; | &nbsp;
-            📥 Image Download
+
+        <p style="color:#ffffff;">
+            🧠 Feature Analytics | 📥 Image Download
         </p>
     </div>
     """, unsafe_allow_html=True)
-
-    st.markdown("---")
 
     st.info(
         "Please upload a JPG, JPEG, PNG or BMP image using the sidebar."
@@ -610,10 +753,12 @@ if uploaded_file is None:
 
 
 # ============================================================
-# LOAD IMAGE
+# PROCESS IMAGE
 # ============================================================
 
-image = Image.open(uploaded_file).convert("RGB")
+image = Image.open(
+    uploaded_file
+).convert("RGB")
 
 original = pil_to_bgr(image)
 
@@ -636,7 +781,7 @@ enhanced_metrics = metrics(enhanced)
 feature_data = feature_summary(enhanced)
 
 # ============================================================
-# IMAGE INFORMATION
+# IMAGE OVERVIEW
 # ============================================================
 
 st.markdown("## 📌 Image Overview")
@@ -670,7 +815,7 @@ with col4:
 st.markdown("---")
 
 # ============================================================
-# DASHBOARD TABS
+# TABS
 # ============================================================
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
@@ -682,7 +827,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 ])
 
 # ============================================================
-# TAB 1 - ENHANCEMENT
+# TAB 1
 # ============================================================
 
 with tab1:
@@ -765,7 +910,7 @@ with tab1:
     )
 
 # ============================================================
-# TAB 2 - IMAGE QUALITY
+# TAB 2
 # ============================================================
 
 with tab2:
@@ -814,7 +959,9 @@ with tab2:
         cv2.COLOR_BGR2GRAY
     )
 
-    fig, ax = plt.subplots(figsize=(12, 5))
+    fig, ax = plt.subplots(
+        figsize=(12, 5)
+    )
 
     ax.hist(
         gray_original.ravel(),
@@ -850,7 +997,7 @@ with tab2:
     ax.legend(
         facecolor="#171d38",
         edgecolor="#6d28d9",
-        labelcolor="#e9d5ff"
+        labelcolor="#ffffff"
     )
 
     style_plot(fig, ax)
@@ -860,7 +1007,7 @@ with tab2:
     plt.close(fig)
 
 # ============================================================
-# TAB 3 - FREQUENCY ANALYSIS
+# TAB 3
 # ============================================================
 
 with tab3:
@@ -888,7 +1035,9 @@ with tab3:
 
         st.markdown("### 🌌 Fourier Spectrum")
 
-        fig, ax = plt.subplots(figsize=(6, 5))
+        fig, ax = plt.subplots(
+            figsize=(6, 5)
+        )
 
         ax.imshow(
             spectrum,
@@ -956,7 +1105,9 @@ with tab3:
 
         st.markdown("### 🔵 Low Frequency Filter")
 
-        fig, ax = plt.subplots(figsize=(6, 5))
+        fig, ax = plt.subplots(
+            figsize=(6, 5)
+        )
 
         ax.imshow(
             mask,
@@ -977,7 +1128,9 @@ with tab3:
 
         st.markdown("### 💜 Filtered Image")
 
-        fig, ax = plt.subplots(figsize=(6, 5))
+        fig, ax = plt.subplots(
+            figsize=(6, 5)
+        )
 
         ax.imshow(
             inverse,
@@ -995,7 +1148,7 @@ with tab3:
         plt.close(fig)
 
 # ============================================================
-# TAB 4 - SEGMENTATION & EDGE DETECTION
+# TAB 4
 # ============================================================
 
 with tab4:
@@ -1063,7 +1216,7 @@ with tab4:
         )
 
 # ============================================================
-# TAB 5 - FEATURE ANALYTICS
+# TAB 5
 # ============================================================
 
 with tab5:
@@ -1089,7 +1242,9 @@ with tab5:
 
     st.markdown("### 🎨 RGB Color Distribution")
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = plt.subplots(
+        figsize=(10, 5)
+    )
 
     colors = [
         "#ef4444",
@@ -1202,11 +1357,13 @@ st.markdown("""
     <h4 style="color:#c4b5fd;">
         🌌 AI-Based Intelligent Image Processing & Analysis System
     </h4>
-    <p style="color:#a5b4fc;">
+
+    <p style="color:#67e8f9;">
         Image Enhancement | Quality Analysis | Frequency Analysis |
         Segmentation | Feature Extraction
     </p>
-    <p style="color:#64748b;font-size:12px;">
+
+    <p style="color:#94a3b8;font-size:12px;">
         Powered by Python • OpenCV • NumPy • Matplotlib • Streamlit
     </p>
 </div>
