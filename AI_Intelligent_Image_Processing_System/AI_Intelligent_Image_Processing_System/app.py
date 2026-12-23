@@ -710,40 +710,22 @@ st.sidebar.markdown("""
 
 if uploaded_file is None:
 
+    st.title("🖼️ Welcome to AI Image Processing")
+
+    st.markdown(
+        "Upload an image from the sidebar to start intelligent image analysis."
+    )
+
+    st.subheader("✨ Available Features")
+
     st.markdown("""
-    <div style="
-        background:linear-gradient(135deg,#171d38,#21163e);
-        border:1px solid #7c3aed;
-        border-radius:20px;
-        padding:40px;
-        text-align:center;
-        box-shadow:0 0 25px rgba(139,92,246,0.15);
-    ">
-        <h1 style="color:#c4b5fd;">
-            🖼️ Welcome to AI Image Processing
-        </h1>
-
-        <p style="color:#67e8f9;font-size:18px;">
-            Upload an image from the sidebar to start intelligent image analysis.
-        </p>
-
-        <h3 style="color:#e9d5ff;">
-            Available Features
-        </h3>
-
-        <p style="color:#ffffff;">
-            ✨ Image Enhancement | 📊 Image Quality Analysis
-        </p>
-
-        <p style="color:#ffffff;">
-            🌌 Frequency Analysis | 🔬 Segmentation & Edge Detection
-        </p>
-
-        <p style="color:#ffffff;">
-            🧠 Feature Analytics | 📥 Image Download
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    - ✨ Image Enhancement
+    - 📊 Image Quality Analysis
+    - 🌌 Frequency Analysis
+    - 🔬 Segmentation & Edge Detection
+    - 🧠 Feature Analytics
+    - 📥 Image Download
+    """)
 
     st.info(
         "Please upload a JPG, JPEG, PNG or BMP image using the sidebar."
@@ -1344,27 +1326,28 @@ with tab5:
 # FOOTER
 # ============================================================
 
+
 st.markdown("---")
 
-st.markdown("""
-<div style="
-    background:linear-gradient(90deg,#171d38,#21163e);
-    border:1px solid #6d28d9;
-    border-radius:12px;
-    padding:18px;
-    text-align:center;
-">
-    <h4 style="color:#c4b5fd;">
-        🌌 AI-Based Intelligent Image Processing & Analysis System
-    </h4>
+with st.container(border=True):
+    st.markdown(
+        "<h4 style='text-align:center; color:#c4b5fd;'>"
+        "🌌 AI-Based Intelligent Image Processing & Analysis System"
+        "</h4>",
+        unsafe_allow_html=True
+    )
 
-    <p style="color:#67e8f9;">
-        Image Enhancement | Quality Analysis | Frequency Analysis |
-        Segmentation | Feature Extraction
-    </p>
+    st.markdown(
+        "<p style='text-align:center; color:#67e8f9;'>"
+        "Image Enhancement | Quality Analysis | Frequency Analysis | "
+        "Segmentation | Feature Extraction"
+        "</p>",
+        unsafe_allow_html=True
+    )
 
-    <p style="color:#94a3b8;font-size:12px;">
-        Powered by Python • OpenCV • NumPy • Matplotlib • Streamlit
-    </p>
-</div>
-""", unsafe_allow_html=True)
+    st.markdown(
+        "<p style='text-align:center; color:#94a3b8; font-size:12px;'>"
+        "Powered by Python • OpenCV • NumPy • Matplotlib • Streamlit"
+        "</p>",
+        unsafe_allow_html=True
+    )
