@@ -1,6 +1,8 @@
 streamlit
-opencv-python-headless
-numpy
 pandas
 matplotlib
+plotly
+python-dotenv
+numpy
 Pillow
+opencv-python-headless
