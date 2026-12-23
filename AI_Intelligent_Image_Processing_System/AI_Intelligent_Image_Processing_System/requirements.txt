@@ -1,8 +1,6 @@
 streamlit
+opencv-python-headless
+numpy
 pandas
 matplotlib
-plotly
-python-dotenv
-langchain
-langchain-community
-langchain-groq
+Pillow

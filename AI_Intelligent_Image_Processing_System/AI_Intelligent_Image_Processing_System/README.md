@@ -4,6 +4,7 @@
 **Dataset suggestion:** LOL Low-Light Image Dataset (Kaggle): https://www.kaggle.com/datasets/soumikrakshit/lol-dataset
 
 ## Modules
+
 - Image upload and validation
 - Low-light enhancement: color denoising, gamma correction, LAB/CLAHE histogram contrast enhancement, sharpening
 - Image quality indicators: brightness, contrast, Laplacian-variance sharpness
@@ -14,6 +15,7 @@
 - Streamlit user interface
 
 ## Run locally in VS Code (Windows)
+
 1. Extract this folder.
 2. Open VS Code → File → Open Folder → select this project folder.
 3. Open Terminal → New Terminal.
@@ -39,10 +41,13 @@
 9. Upload a low-light image from the LOL dataset, adjust the settings and explore each tab.
 
 ## Dataset usage
+
 Download/extract the LOL dataset from Kaggle. Use its low-light/input images for testing by uploading them to the app. Keep the dataset outside GitHub if it is large or its terms do not allow redistribution. Do not upload private API keys or credentials.
 
 ## GitHub
+
 From the project folder terminal:
+
 ```powershell
 git init
 git add app.py requirements.txt README.md .gitignore
@@ -51,9 +56,11 @@ git branch -M main
 git remote add origin https://github.com/YOUR-USERNAME/AI-Intelligent-Image-Processing.git
 git push -u origin main
 ```
+
 Create an empty repository on GitHub first, then replace `YOUR-USERNAME` with your GitHub username.
 
 ## Deploy on Streamlit Community Cloud
+
 1. Sign in at https://share.streamlit.io/ with GitHub.
 2. Choose **Create app** → **Yup, I have an app**.
 3. Select your repository, branch `main`, and entrypoint `app.py`.
@@ -61,6 +68,7 @@ Create an empty repository on GitHub first, then replace `YOUR-USERNAME` with yo
 5. After deployment, use the generated `*.streamlit.app` URL to share the app.
 
 ## Important project notes
+
 - This is a classical image-processing pipeline with feature analytics, not a deep-learning model. The term “intelligent” refers to the integrated automated analysis and configurable processing workflow.
 - Brightness/contrast/sharpness are useful indicators but are not full perceptual-quality metrics.
 - Entropy is used as a texture proxy; full GLCM texture features can be added as a separate extension.

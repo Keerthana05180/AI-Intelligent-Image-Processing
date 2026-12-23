@@ -9,170 +9,1205 @@ import zipfile
 import tempfile
 import os
 
-st.set_page_config(page_title="AI Image Processing & Analysis", page_icon="🌙", layout="wide")
+# ============================================================
+# PAGE CONFIGURATION
+# ============================================================
+
+st.set_page_config(
+    page_title="AI Image Processing & Analysis",
+    page_icon="🌌",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# ============================================================
+# PREMIUM DARK NAVY + PURPLE THEME
+# ============================================================
 
 st.markdown("""
 <style>
-.main {background-color:#f7f9fc;}
-h1 {color:#17365d;}
-[data-testid="stMetric"] {background:#eaf2f8;padding:12px;border-radius:10px;}
+
+/* Main background */
+.stApp {
+    background: linear-gradient(135deg, #080d1c 0%, #11152b 50%, #1a1033 100%);
+    color: #f1f5f9;
+}
+
+/* Main content */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* Header */
+.main-title {
+    font-size: 42px;
+    font-weight: 800;
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 5px;
+    text-shadow: 0 0 15px #8b5cf6;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 16px;
+    color: #a5b4fc;
+    margin-bottom: 30px;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #10162b, #1b1235);
+    border-right: 1px solid #4c1d95;
+}
+
+/* Sidebar text */
+section[data-testid="stSidebar"] * {
+    color: #e2e8f0 !important;
+}
+
+/* Metric cards */
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #171d38, #21163e);
+    border: 1px solid #7c3aed;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.20);
+    transition: 0.3s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: #c084fc;
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
+    transform: translateY(-3px);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #a5b4fc !important;
+    font-size: 14px;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #ffffff !important;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px;
+    background-color: #11162b;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background-color: #1c2340;
+    color: #c4b5fd;
+    border-radius: 10px;
+    padding: 10px 20px;
+    border: 1px solid #4338ca;
+}
+
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(90deg, #7c3aed, #4f46e5) !important;
+    color: white !important;
+    border: 1px solid #c084fc !important;
+}
+
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    color: white;
+    border-radius: 10px;
+    border: 1px solid #a78bfa;
+    padding: 10px 20px;
+    font-weight: bold;
+    transition: 0.3s ease;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(90deg, #9333ea, #6366f1);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+    border-color: #c4b5fd;
+}
+
+/* Download buttons */
+.stDownloadButton > button {
+    background: linear-gradient(90deg, #0891b2, #4f46e5);
+    color: white;
+    border-radius: 10px;
+    border: 1px solid #67e8f9;
+}
+
+/* Headers */
+h1, h2, h3 {
+    color: #c4b5fd !important;
+}
+
+/* Dataframes */
+div[data-testid="stDataFrame"] {
+    border: 1px solid #6d28d9;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+    background-color: #1c2340;
+    color: #c4b5fd;
+    border-radius: 10px;
+}
+
+/* Horizontal lines */
+hr {
+    border-color: #4c1d95;
+}
+
+/* Info and success boxes */
+div[data-testid="stAlert"] {
+    background-color: #171d38;
+    border: 1px solid #7c3aed;
+    border-radius: 12px;
+}
+
+/* Image borders */
+div[data-testid="stImage"] img {
+    border-radius: 12px;
+    border: 1px solid #4c1d95;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.15);
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🌙 AI-Based Intelligent Image Processing and Analysis System")
-st.caption("DSC4019 – Digital Image Processing | Low-Light Image Enhancement, Analysis and Visualization")
-st.markdown("Upload a low-light image and explore enhancement, frequency analysis, segmentation, feature extraction and image-quality metrics.")
+# ============================================================
+# DASHBOARD HEADER
+# ============================================================
 
-def pil_to_bgr(pil):
-    rgb = np.array(pil.convert("RGB"))
-    return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+st.markdown("""
+<div class="main-title">
+    🌌 AI-Based Intelligent Image Processing System
+</div>
+<div class="subtitle">
+    Advanced Image Enhancement • Quality Analysis • Frequency Domain • Segmentation • AI Feature Analytics
+</div>
+""", unsafe_allow_html=True)
 
-def bgr_to_rgb(img):
-    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+st.markdown("---")
 
-def enhance_image(img, gamma=0.65, clip=2.0, denoise=True, sharpen=True):
-    work = img.copy()
-    if denoise:
-        work = cv2.fastNlMeansDenoisingColored(work, None, 5, 5, 7, 21)
-    lut = np.array([((i / 255.0) ** gamma) * 255 for i in range(256)]).clip(0,255).astype("uint8")
-    gamma_img = cv2.LUT(work, lut)
-    lab = cv2.cvtColor(gamma_img, cv2.COLOR_BGR2LAB)
-    l, a, b = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=clip, tileGridSize=(8,8))
-    l = clahe.apply(l)
-    out = cv2.cvtColor(cv2.merge((l,a,b)), cv2.COLOR_LAB2BGR)
-    if sharpen:
-        blur = cv2.GaussianBlur(out, (0,0), 1.2)
-        out = cv2.addWeighted(out, 1.5, blur, -0.5, 0)
-    return out
+# ============================================================
+# IMAGE CONVERSION FUNCTIONS
+# ============================================================
 
-def metrics(img):
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    brightness = float(np.mean(gray))
-    contrast = float(np.std(gray))
-    sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    return {"Brightness (mean gray)": round(brightness,2),
-            "Contrast (gray std)": round(contrast,2),
-            "Sharpness (Laplacian variance)": round(sharpness,2),
-            "Image width": int(img.shape[1]), "Image height": int(img.shape[0]),
-            "Channels": int(img.shape[2])}
+def pil_to_bgr(image):
+    return cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2BGR)
 
-def fft_spectrum(img):
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+def bgr_to_rgb(image):
+    return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+
+# ============================================================
+# IMAGE ENHANCEMENT
+# ============================================================
+
+def enhance_image(
+    image,
+    gamma=1.0,
+    use_denoise=True,
+    use_clahe=True,
+    use_sharpen=True
+):
+
+    enhanced = image.copy()
+
+    # Denoising
+    if use_denoise:
+        enhanced = cv2.fastNlMeansDenoisingColored(
+            enhanced,
+            None,
+            10,
+            10,
+            7,
+            21
+        )
+
+    # Gamma correction
+    if gamma != 1.0:
+        inv_gamma = 1.0 / gamma
+
+        table = np.array([
+            ((i / 255.0) ** inv_gamma) * 255
+            for i in range(256)
+        ]).astype("uint8")
+
+        enhanced = cv2.LUT(enhanced, table)
+
+    # CLAHE enhancement
+    if use_clahe:
+
+        lab = cv2.cvtColor(enhanced, cv2.COLOR_BGR2LAB)
+
+        l, a, b = cv2.split(lab)
+
+        clahe = cv2.createCLAHE(
+            clipLimit=2.0,
+            tileGridSize=(8, 8)
+        )
+
+        cl = clahe.apply(l)
+
+        merged = cv2.merge((cl, a, b))
+
+        enhanced = cv2.cvtColor(
+            merged,
+            cv2.COLOR_LAB2BGR
+        )
+
+    # Sharpening
+    if use_sharpen:
+
+        kernel = np.array([
+            [0, -1, 0],
+            [-1, 5, -1],
+            [0, -1, 0]
+        ])
+
+        enhanced = cv2.filter2D(
+            enhanced,
+            -1,
+            kernel
+        )
+
+    return enhanced
+
+
+# ============================================================
+# IMAGE QUALITY METRICS
+# ============================================================
+
+def metrics(image):
+
+    gray = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2GRAY
+    )
+
+    brightness = np.mean(gray)
+
+    contrast = np.std(gray)
+
+    sharpness = cv2.Laplacian(
+        gray,
+        cv2.CV_64F
+    ).var()
+
+    height, width = gray.shape
+
+    return {
+        "Brightness": round(float(brightness), 2),
+        "Contrast": round(float(contrast), 2),
+        "Sharpness": round(float(sharpness), 2),
+        "Width": width,
+        "Height": height,
+        "Total Pixels": width * height
+    }
+
+
+# ============================================================
+# FREQUENCY ANALYSIS
+# ============================================================
+
+def fft_spectrum(image):
+
+    gray = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2GRAY
+    )
+
     f = np.fft.fft2(gray)
-    shifted = np.fft.fftshift(f)
-    mag = 20 * np.log(np.abs(shifted) + 1)
-    return mag.astype(np.float32)
 
-def segment(img, threshold):
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    _, mask = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY)
-    kernel = np.ones((5,5), np.uint8)
-    clean = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-    clean = cv2.morphologyEx(clean, cv2.MORPH_CLOSE, kernel)
-    edges = cv2.Canny(gray, 60, 150)
-    return mask, clean, edges
+    fshift = np.fft.fftshift(f)
 
-def feature_summary(img):
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    b,g,r = cv2.mean(img)[:3]
-    edges = cv2.Canny(gray, 80, 160)
-    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    largest = max((cv2.contourArea(c) for c in contours), default=0)
-    hist = cv2.calcHist([gray],[0],None,[16],[0,256]).flatten()
-    hist = hist / (hist.sum() + 1e-8)
-    entropy = float(-np.sum(hist * np.log2(hist + 1e-8)))
-    return {"Mean Red":round(r,2),"Mean Green":round(g,2),"Mean Blue":round(b,2),
-            "Mean HSV Saturation":round(float(np.mean(hsv[:,:,1])),2),
-            "Gray-level entropy (texture proxy)":round(entropy,3),
-            "Edge pixels (%)":round(100*np.count_nonzero(edges)/edges.size,2),
-            "Largest edge contour area":round(float(largest),2)}
+    magnitude = 20 * np.log(
+        np.abs(fshift) + 1
+    )
 
-def image_download(img):
-    ok, encoded = cv2.imencode(".png", img)
-    return encoded.tobytes() if ok else None
+    return magnitude
 
-uploaded = st.sidebar.file_uploader("Upload an image", type=["png","jpg","jpeg","bmp","tif","tiff"])
-st.sidebar.header("Enhancement settings")
-gamma = st.sidebar.slider("Gamma correction", 0.25, 1.20, 0.65, 0.05)
-clip = st.sidebar.slider("CLAHE contrast limit", 1.0, 5.0, 2.0, 0.5)
-use_denoise = st.sidebar.checkbox("Noise reduction", True)
-use_sharpen = st.sidebar.checkbox("Sharpening", True)
 
-if uploaded is None:
-    st.info("Upload an image from your computer or a low-light image from the Kaggle LOL dataset to begin.")
-    st.markdown("**Recommended dataset:** [LOL Low-Light Image Dataset on Kaggle](https://www.kaggle.com/datasets/soumikrakshit/lol-dataset)")
-    st.markdown("Use the low-light/input images to test this application. If the dataset includes normal-light reference images, compare them visually or use the optional reference-image metric section below.")
-    st.stop()
+# ============================================================
+# IMAGE SEGMENTATION
+# ============================================================
 
-try:
-    pil = Image.open(uploaded)
-    original = pil_to_bgr(pil)
-except Exception as e:
-    st.error(f"Could not read image: {e}")
-    st.stop()
+def segment(image):
 
-enhanced = enhance_image(original, gamma, clip, use_denoise, use_sharpen)
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["✨ Enhancement", "📊 Image Quality", "🌌 Frequency Analysis", "🧩 Segmentation & Edges", "🧠 Feature Analytics"])
+    gray = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2GRAY
+    )
 
-with tab1:
-    st.subheader("Low-light image enhancement")
-    c1,c2 = st.columns(2)
-    c1.image(bgr_to_rgb(original), caption="Original input", use_container_width=True)
-    c2.image(bgr_to_rgb(enhanced), caption="Enhanced output (Gamma + CLAHE + optional denoise/sharpen)", use_container_width=True)
-    st.download_button("Download enhanced image", image_download(enhanced), file_name="enhanced_image.png", mime="image/png")
-    st.write("Pipeline: color denoising → gamma correction → LAB/CLAHE contrast enhancement → optional sharpening.")
+    # Threshold segmentation
+    _, threshold = cv2.threshold(
+        gray,
+        127,
+        255,
+        cv2.THRESH_BINARY
+    )
 
-with tab2:
-    st.subheader("Before and after quality indicators")
-    before, after = metrics(original), metrics(enhanced)
-    c1,c2,c3 = st.columns(3)
-    c1.metric("Brightness", after["Brightness (mean gray)"], f"{after['Brightness (mean gray)']-before['Brightness (mean gray)']:+.2f}")
-    c2.metric("Contrast", after["Contrast (gray std)"], f"{after['Contrast (gray std)']-before['Contrast (gray std)']:+.2f}")
-    c3.metric("Sharpness", after["Sharpness (Laplacian variance)"], f"{after['Sharpness (Laplacian variance)']-before['Sharpness (Laplacian variance)']:+.2f}")
-    st.dataframe(pd.DataFrame([before,after], index=["Original","Enhanced"]), use_container_width=True)
-    st.caption("These are no-reference indicators, not a guarantee of perceptual quality. Enhancement may increase noise or artifacts.")
+    # Morphological processing
+    kernel = np.ones(
+        (5, 5),
+        np.uint8
+    )
 
-with tab3:
-    st.subheader("Fourier transform / frequency-domain analysis")
-    spectrum = fft_spectrum(original)
-    fig, ax = plt.subplots(figsize=(7,4))
-    ax.imshow(spectrum, cmap="magma")
-    ax.set_title("Centered log magnitude spectrum")
-    ax.axis("off")
-    st.pyplot(fig)
-    st.caption("The center represents low spatial frequencies; farther areas represent high frequencies such as edges and fine details.")
-    gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
-    f = np.fft.fft2(gray); fs = np.fft.fftshift(f)
-    h,w = gray.shape; mask = np.zeros((h,w),np.uint8)
-    radius = st.slider("Low-pass filter radius", 5, min(100, max(6,min(h,w)//2)), 30)
-    cv2.circle(mask,(w//2,h//2),radius,1,-1)
-    filtered = np.fft.ifft2(np.fft.ifftshift(fs*mask)).real
-    filtered = np.clip(filtered,0,255).astype(np.uint8)
-    st.image(filtered, caption="Low-pass filtered image (smooth/low-frequency content)", use_container_width=True)
+    morphology = cv2.morphologyEx(
+        threshold,
+        cv2.MORPH_OPEN,
+        kernel
+    )
 
-with tab4:
-    st.subheader("Thresholding, morphology and edge detection")
-    threshold = st.slider("Binary threshold", 0, 255, 100)
-    binary, cleaned, edges = segment(enhanced, threshold)
-    c1,c2,c3 = st.columns(3)
-    c1.image(binary, caption="Threshold segmentation", use_container_width=True)
-    c2.image(cleaned, caption="Morphology: opening + closing", use_container_width=True)
-    c3.image(edges, caption="Canny edge map", use_container_width=True)
-    st.caption("Thresholding separates bright/dark regions. Morphology removes small noise and fills small gaps. Canny highlights boundaries.")
+    # Edge detection
+    edges = cv2.Canny(
+        gray,
+        100,
+        200
+    )
 
-with tab5:
-    st.subheader("Colour, texture-proxy and shape descriptors")
-    feats = feature_summary(enhanced)
-    st.dataframe(pd.DataFrame([feats]).T.rename(columns={0:"Value"}), use_container_width=True)
-    gray = cv2.cvtColor(enhanced, cv2.COLOR_BGR2GRAY)
-    fig, ax = plt.subplots(figsize=(8,3))
-    ax.hist(gray.ravel(), bins=32, range=(0,256), color="#2878B5")
-    ax.set_title("Enhanced image grayscale histogram")
-    ax.set_xlabel("Intensity"); ax.set_ylabel("Pixel count")
-    st.pyplot(fig)
-    st.download_button("Download feature report CSV", pd.DataFrame([feats]).to_csv(index=False).encode(), file_name="image_features.csv", mime="text/csv")
+    return threshold, morphology, edges
+
+
+# ============================================================
+# FEATURE ANALYTICS
+# ============================================================
+
+def feature_summary(image):
+
+    gray = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2GRAY
+    )
+
+    hsv = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2HSV
+    )
+
+    r_mean = np.mean(image[:, :, 2])
+
+    g_mean = np.mean(image[:, :, 1])
+
+    b_mean = np.mean(image[:, :, 0])
+
+    saturation = np.mean(hsv[:, :, 1])
+
+    entropy_hist = cv2.calcHist(
+        [gray],
+        [0],
+        None,
+        [256],
+        [0, 256]
+    )
+
+    probabilities = entropy_hist / np.sum(entropy_hist)
+
+    entropy = -np.sum(
+        probabilities * np.log2(probabilities + 1e-10)
+    )
+
+    edges = cv2.Canny(
+        gray,
+        100,
+        200
+    )
+
+    edge_pixels = np.sum(edges > 0)
+
+    contours, _ = cv2.findContours(
+        edges,
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+
+    largest_contour = 0
+
+    if contours:
+        largest_contour = max(
+            cv2.contourArea(c)
+            for c in contours
+        )
+
+    return {
+        "Red Mean": round(float(r_mean), 2),
+        "Green Mean": round(float(g_mean), 2),
+        "Blue Mean": round(float(b_mean), 2),
+        "Average Saturation": round(float(saturation), 2),
+        "Image Entropy": round(float(entropy), 3),
+        "Edge Pixels": int(edge_pixels),
+        "Largest Contour Area": round(float(largest_contour), 2)
+    }
+
+
+# ============================================================
+# IMAGE DOWNLOAD
+# ============================================================
+
+def image_download(image):
+
+    rgb = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2RGB
+    )
+
+    pil_image = Image.fromarray(rgb)
+
+    buffer = BytesIO()
+
+    pil_image.save(
+        buffer,
+        format="PNG"
+    )
+
+    return buffer.getvalue()
+
+
+# ============================================================
+# MATPLOTLIB PREMIUM THEME
+# ============================================================
+
+def style_plot(fig, ax):
+
+    fig.patch.set_facecolor("#11162b")
+
+    ax.set_facecolor("#171d38")
+
+    ax.tick_params(
+        colors="#c4b5fd",
+        labelsize=10
+    )
+
+    ax.xaxis.label.set_color("#c4b5fd")
+
+    ax.yaxis.label.set_color("#c4b5fd")
+
+    ax.title.set_color("#e9d5ff")
+
+    for spine in ax.spines.values():
+        spine.set_color("#6d28d9")
+
+    ax.grid(
+        True,
+        linestyle="--",
+        alpha=0.20,
+        color="#a78bfa"
+    )
+
+
+# ============================================================
+# SIDEBAR CONTROLS
+# ============================================================
+
+st.sidebar.markdown("""
+<h2 style="text-align:center;color:#c4b5fd;">
+    ⚙️ Image Controls
+</h2>
+""", unsafe_allow_html=True)
 
 st.sidebar.markdown("---")
-st.sidebar.success("Application ready • OpenCV + NumPy + Streamlit")
+
+uploaded_file = st.sidebar.file_uploader(
+    "📂 Upload an Image",
+    type=["jpg", "jpeg", "png", "bmp"]
+)
+
+st.sidebar.markdown("### 🎨 Enhancement Settings")
+
+gamma = st.sidebar.slider(
+    "Gamma Correction",
+    min_value=0.5,
+    max_value=2.5,
+    value=1.0,
+    step=0.1
+)
+
+use_denoise = st.sidebar.checkbox(
+    "Noise Reduction",
+    value=True
+)
+
+use_clahe = st.sidebar.checkbox(
+    "Contrast Enhancement",
+    value=True
+)
+
+use_sharpen = st.sidebar.checkbox(
+    "Image Sharpening",
+    value=True
+)
+
+st.sidebar.markdown("---")
+
+st.sidebar.markdown("""
+<div style="
+    background:linear-gradient(135deg,#171d38,#21163e);
+    border:1px solid #7c3aed;
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+">
+    <h4 style="color:#c4b5fd;">🧠 AI Image Intelligence</h4>
+    <p style="color:#a5b4fc;font-size:13px;">
+        Enhance, analyze and extract meaningful information from images.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+# ============================================================
+# NO IMAGE UPLOADED
+# ============================================================
+
+if uploaded_file is None:
+
+    st.markdown("""
+    <div style="
+        background:linear-gradient(135deg,#171d38,#21163e);
+        border:1px solid #7c3aed;
+        border-radius:20px;
+        padding:40px;
+        text-align:center;
+        box-shadow:0 0 25px rgba(139,92,246,0.15);
+    ">
+        <h1 style="color:#c4b5fd;">🖼️ Welcome to AI Image Processing</h1>
+        <p style="color:#a5b4fc;font-size:18px;">
+            Upload an image from the sidebar to start intelligent image analysis.
+        </p>
+        <br>
+        <h3 style="color:#e9d5ff;">Available Features</h3>
+        <p style="color:#cbd5e1;">
+            ✨ Image Enhancement &nbsp; | &nbsp;
+            📊 Image Quality Analysis
+        </p>
+        <p style="color:#cbd5e1;">
+            🌌 Frequency Analysis &nbsp; | &nbsp;
+            🔬 Segmentation & Edge Detection
+        </p>
+        <p style="color:#cbd5e1;">
+            🧠 Feature Analytics &nbsp; | &nbsp;
+            📥 Image Download
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    st.info(
+        "Please upload a JPG, JPEG, PNG or BMP image using the sidebar."
+    )
+
+    st.stop()
+
+
+# ============================================================
+# LOAD IMAGE
+# ============================================================
+
+image = Image.open(uploaded_file).convert("RGB")
+
+original = pil_to_bgr(image)
+
+enhanced = enhance_image(
+    original,
+    gamma,
+    use_denoise,
+    use_clahe,
+    use_sharpen
+)
+
+original_rgb = bgr_to_rgb(original)
+
+enhanced_rgb = bgr_to_rgb(enhanced)
+
+original_metrics = metrics(original)
+
+enhanced_metrics = metrics(enhanced)
+
+feature_data = feature_summary(enhanced)
+
+# ============================================================
+# IMAGE INFORMATION
+# ============================================================
+
+st.markdown("## 📌 Image Overview")
+
+col1, col2, col3, col4 = st.columns(4)
+
+with col1:
+    st.metric(
+        "Image Width",
+        f"{original_metrics['Width']} px"
+    )
+
+with col2:
+    st.metric(
+        "Image Height",
+        f"{original_metrics['Height']} px"
+    )
+
+with col3:
+    st.metric(
+        "Brightness",
+        original_metrics["Brightness"]
+    )
+
+with col4:
+    st.metric(
+        "Contrast",
+        original_metrics["Contrast"]
+    )
+
+st.markdown("---")
+
+# ============================================================
+# DASHBOARD TABS
+# ============================================================
+
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "✨ Enhancement",
+    "📊 Image Quality",
+    "🌌 Frequency Analysis",
+    "🔬 Segmentation & Edges",
+    "🧠 Feature Analytics"
+])
+
+# ============================================================
+# TAB 1 - ENHANCEMENT
+# ============================================================
+
+with tab1:
+
+    st.markdown("## ✨ Intelligent Image Enhancement")
+
+    st.markdown(
+        "Compare the original image with the enhanced output."
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown("### 🖼️ Original Image")
+
+        st.image(
+            original_rgb,
+            use_container_width=True
+        )
+
+    with col2:
+
+        st.markdown("### 💎 Enhanced Image")
+
+        st.image(
+            enhanced_rgb,
+            use_container_width=True
+        )
+
+    st.markdown("---")
+
+    st.markdown("### 📈 Enhancement Performance")
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+
+        st.metric(
+            "Brightness",
+            enhanced_metrics["Brightness"],
+            delta=round(
+                enhanced_metrics["Brightness"]
+                - original_metrics["Brightness"],
+                2
+            )
+        )
+
+    with c2:
+
+        st.metric(
+            "Contrast",
+            enhanced_metrics["Contrast"],
+            delta=round(
+                enhanced_metrics["Contrast"]
+                - original_metrics["Contrast"],
+                2
+            )
+        )
+
+    with c3:
+
+        st.metric(
+            "Sharpness",
+            enhanced_metrics["Sharpness"],
+            delta=round(
+                enhanced_metrics["Sharpness"]
+                - original_metrics["Sharpness"],
+                2
+            )
+        )
+
+    st.markdown("---")
+
+    st.download_button(
+        label="📥 Download Enhanced Image",
+        data=image_download(enhanced),
+        file_name="enhanced_image.png",
+        mime="image/png"
+    )
+
+# ============================================================
+# TAB 2 - IMAGE QUALITY
+# ============================================================
+
+with tab2:
+
+    st.markdown("## 📊 Image Quality Analysis")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown("### 📋 Original Image Metrics")
+
+        st.dataframe(
+            pd.DataFrame(
+                original_metrics.items(),
+                columns=["Metric", "Value"]
+            ),
+            use_container_width=True,
+            hide_index=True
+        )
+
+    with col2:
+
+        st.markdown("### 📋 Enhanced Image Metrics")
+
+        st.dataframe(
+            pd.DataFrame(
+                enhanced_metrics.items(),
+                columns=["Metric", "Value"]
+            ),
+            use_container_width=True,
+            hide_index=True
+        )
+
+    st.markdown("---")
+
+    st.markdown("### 🌈 Grayscale Intensity Histogram")
+
+    gray_original = cv2.cvtColor(
+        original,
+        cv2.COLOR_BGR2GRAY
+    )
+
+    gray_enhanced = cv2.cvtColor(
+        enhanced,
+        cv2.COLOR_BGR2GRAY
+    )
+
+    fig, ax = plt.subplots(figsize=(12, 5))
+
+    ax.hist(
+        gray_original.ravel(),
+        bins=256,
+        range=(0, 256),
+        color="#8b5cf6",
+        alpha=0.65,
+        label="Original Image",
+        edgecolor="#11162b",
+        linewidth=0.15
+    )
+
+    ax.hist(
+        gray_enhanced.ravel(),
+        bins=256,
+        range=(0, 256),
+        color="#22d3ee",
+        alpha=0.65,
+        label="Enhanced Image",
+        edgecolor="#11162b",
+        linewidth=0.15
+    )
+
+    ax.set_title(
+        "Original vs Enhanced Intensity Distribution",
+        fontsize=15
+    )
+
+    ax.set_xlabel("Pixel Intensity")
+
+    ax.set_ylabel("Pixel Frequency")
+
+    ax.legend(
+        facecolor="#171d38",
+        edgecolor="#6d28d9",
+        labelcolor="#e9d5ff"
+    )
+
+    style_plot(fig, ax)
+
+    st.pyplot(fig)
+
+    plt.close(fig)
+
+# ============================================================
+# TAB 3 - FREQUENCY ANALYSIS
+# ============================================================
+
+with tab3:
+
+    st.markdown("## 🌌 Frequency Domain Analysis")
+
+    st.markdown(
+        "Fourier Transform helps analyze image frequency components."
+    )
+
+    spectrum = fft_spectrum(original)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown("### 🖼️ Original Image")
+
+        st.image(
+            original_rgb,
+            use_container_width=True
+        )
+
+    with col2:
+
+        st.markdown("### 🌌 Fourier Spectrum")
+
+        fig, ax = plt.subplots(figsize=(6, 5))
+
+        ax.imshow(
+            spectrum,
+            cmap="magma"
+        )
+
+        ax.set_title(
+            "2D Fourier Transform",
+            fontsize=15
+        )
+
+        ax.set_xlabel("Frequency X")
+
+        ax.set_ylabel("Frequency Y")
+
+        style_plot(fig, ax)
+
+        st.pyplot(fig)
+
+        plt.close(fig)
+
+    st.markdown("---")
+
+    st.markdown("### 🔍 Frequency Filtering")
+
+    gray = cv2.cvtColor(
+        original,
+        cv2.COLOR_BGR2GRAY
+    )
+
+    f = np.fft.fft2(gray)
+
+    fshift = np.fft.fftshift(f)
+
+    rows, cols = gray.shape
+
+    crow, ccol = rows // 2, cols // 2
+
+    mask = np.zeros(
+        (rows, cols),
+        np.uint8
+    )
+
+    radius = min(rows, cols) // 8
+
+    cv2.circle(
+        mask,
+        (ccol, crow),
+        radius,
+        1,
+        -1
+    )
+
+    filtered = fshift * mask
+
+    inverse = np.fft.ifft2(
+        np.fft.ifftshift(filtered)
+    )
+
+    inverse = np.abs(inverse)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown("### 🔵 Low Frequency Filter")
+
+        fig, ax = plt.subplots(figsize=(6, 5))
+
+        ax.imshow(
+            mask,
+            cmap="cool"
+        )
+
+        ax.set_title(
+            "Low Frequency Mask"
+        )
+
+        style_plot(fig, ax)
+
+        st.pyplot(fig)
+
+        plt.close(fig)
+
+    with col2:
+
+        st.markdown("### 💜 Filtered Image")
+
+        fig, ax = plt.subplots(figsize=(6, 5))
+
+        ax.imshow(
+            inverse,
+            cmap="gray"
+        )
+
+        ax.set_title(
+            "Low-Pass Filtered Image"
+        )
+
+        style_plot(fig, ax)
+
+        st.pyplot(fig)
+
+        plt.close(fig)
+
+# ============================================================
+# TAB 4 - SEGMENTATION & EDGE DETECTION
+# ============================================================
+
+with tab4:
+
+    st.markdown("## 🔬 Image Segmentation & Edge Detection")
+
+    threshold, morphology, edges = segment(original)
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+
+        st.markdown("### ⚫ Threshold Segmentation")
+
+        st.image(
+            threshold,
+            use_container_width=True
+        )
+
+    with col2:
+
+        st.markdown("### 🧹 Morphological Processing")
+
+        st.image(
+            morphology,
+            use_container_width=True
+        )
+
+    with col3:
+
+        st.markdown("### ✨ Canny Edge Detection")
+
+        st.image(
+            edges,
+            use_container_width=True
+        )
+
+    st.markdown("---")
+
+    edge_percentage = (
+        np.sum(edges > 0) / edges.size
+    ) * 100
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+
+        st.metric(
+            "Edge Pixels",
+            int(np.sum(edges > 0))
+        )
+
+    with c2:
+
+        st.metric(
+            "Total Pixels",
+            edges.size
+        )
+
+    with c3:
+
+        st.metric(
+            "Edge Percentage",
+            f"{edge_percentage:.2f}%"
+        )
+
+# ============================================================
+# TAB 5 - FEATURE ANALYTICS
+# ============================================================
+
+with tab5:
+
+    st.markdown("## 🧠 Image Feature Analytics")
+
+    st.markdown(
+        "Extract numerical features from the enhanced image."
+    )
+
+    feature_df = pd.DataFrame(
+        feature_data.items(),
+        columns=["Feature", "Value"]
+    )
+
+    st.dataframe(
+        feature_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.markdown("---")
+
+    st.markdown("### 🎨 RGB Color Distribution")
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    colors = [
+        "#ef4444",
+        "#22c55e",
+        "#3b82f6"
+    ]
+
+    rgb_values = [
+        feature_data["Red Mean"],
+        feature_data["Green Mean"],
+        feature_data["Blue Mean"]
+    ]
+
+    rgb_labels = [
+        "Red",
+        "Green",
+        "Blue"
+    ]
+
+    bars = ax.bar(
+        rgb_labels,
+        rgb_values,
+        color=colors,
+        edgecolor="#c4b5fd",
+        linewidth=1.5,
+        width=0.55
+    )
+
+    ax.set_title(
+        "Average RGB Channel Intensity",
+        fontsize=15
+    )
+
+    ax.set_xlabel("Color Channels")
+
+    ax.set_ylabel("Average Intensity")
+
+    ax.set_ylim(0, 255)
+
+    for bar in bars:
+
+        height = bar.get_height()
+
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            height + 5,
+            f"{height:.2f}",
+            ha="center",
+            color="#ffffff",
+            fontsize=11,
+            fontweight="bold"
+        )
+
+    style_plot(fig, ax)
+
+    st.pyplot(fig)
+
+    plt.close(fig)
+
+    st.markdown("---")
+
+    st.markdown("### 📊 Feature Summary")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+
+        st.metric(
+            "Image Entropy",
+            feature_data["Image Entropy"]
+        )
+
+    with col2:
+
+        st.metric(
+            "Average Saturation",
+            feature_data["Average Saturation"]
+        )
+
+    with col3:
+
+        st.metric(
+            "Largest Contour Area",
+            feature_data["Largest Contour Area"]
+        )
+
+    st.markdown("---")
+
+    st.download_button(
+        label="📥 Download Feature Analytics CSV",
+        data=feature_df.to_csv(index=False).encode("utf-8"),
+        file_name="image_feature_analytics.csv",
+        mime="text/csv"
+    )
+
+# ============================================================
+# FOOTER
+# ============================================================
+
+st.markdown("---")
+
+st.markdown("""
+<div style="
+    background:linear-gradient(90deg,#171d38,#21163e);
+    border:1px solid #6d28d9;
+    border-radius:12px;
+    padding:18px;
+    text-align:center;
+">
+    <h4 style="color:#c4b5fd;">
+        🌌 AI-Based Intelligent Image Processing & Analysis System
+    </h4>
+    <p style="color:#a5b4fc;">
+        Image Enhancement | Quality Analysis | Frequency Analysis |
+        Segmentation | Feature Extraction
+    </p>
+    <p style="color:#64748b;font-size:12px;">
+        Powered by Python • OpenCV • NumPy • Matplotlib • Streamlit
+    </p>
+</div>
+""", unsafe_allow_html=True)
