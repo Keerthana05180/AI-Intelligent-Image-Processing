@@ -3,6 +3,6 @@ pandas
 matplotlib
 plotly
 python-dotenv
-numpy
-Pillow
-opencv-python-headless
+langchain
+langchain-community
+langchain-groq
